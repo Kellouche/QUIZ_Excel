@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quiz Power Tools</title>
+    <meta charset="UTF-8">
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        .question { 
+            margin-bottom: 30px; 
+            padding: 15px; 
+            border: 1px solid #ddd; 
+            border-radius: 5px; 
+        }
+        .options label { 
+            display: block; 
+            margin: 8px 0; 
+        }
+        button { 
+            background: #4CAF50; 
+            color: white; 
+            padding: 15px 30px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 16px; 
+        }
+        button:hover { 
+            background: #45a049; 
+        }
+    </style>
+</head>
+<body>
+    <h1>Quiz Power Tools</h1>
+    <form id="quizForm" action="http://localhost:5678/webhook-test/quiz-session" method="POST">
+        <div style="margin-bottom: 20px;">
+            <label><strong>Nom:</strong></label><br>
+            <input type="text" name="nom" required style="width: 300px; padding: 8px; margin: 5px 0;">
+        </div>
+        <div style="margin-bottom: 20px;">
+            <label><strong>Email:</strong></label><br>
+            <input type="email" name="email" required style="width: 300px; padding: 8px; margin: 5px 0;">
+        </div>
+
+        <div class="question">
+            <h3>Question 1: Qu'est-ce qu'une mesure implicite ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q1" value="A" required> A) Une mesure créée automatiquement</label>
+                <label><input type="radio" name="q1" value="B"> B) Une mesure cachée</label>
+                <label><input type="radio" name="q1" value="C"> C) Une mesure temporaire</label>
+                <label><input type="radio" name="q1" value="D"> D) Une mesure d'erreur</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 2: Comment diviser une colonne ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q2" value="A" required> A) Split Column</label>
+                <label><input type="radio" name="q2" value="B"> B) Divide Column</label>
+                <label><input type="radio" name="q2" value="C"> C) Separate Column</label>
+                <label><input type="radio" name="q2" value="D"> D) Parse Column</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 3: Quelle fonction calcule une moyenne ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q3" value="A" required> A) AVERAGE</label>
+                <label><input type="radio" name="q3" value="B"> B) MEAN</label>
+                <label><input type="radio" name="q3" value="C"> C) AVG</label>
+                <label><input type="radio" name="q3" value="D"> D) CALCULATE</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 4: Quelle fonction évalue un filtre ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q4" value="A" required> A) CALCULATE</label>
+                <label><input type="radio" name="q4" value="B"> B) FILTER</label>
+                <label><input type="radio" name="q4" value="C"> C) EVALUATE</label>
+                <label><input type="radio" name="q4" value="D"> D) MEASURE</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 5: Quelle fonction compte les valeurs uniques ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q5" value="A" required> A) DISTINCTCOUNT</label>
+                <label><input type="radio" name="q5" value="B"> B) UNIQUECOUNT</label>
+                <label><input type="radio" name="q5" value="C"> C) COUNTD</label>
+                <label><input type="radio" name="q5" value="D"> D) COUNTUNIQUE</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 6: Quelle fonction travaille sur des tables ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q6" value="A" required> A) FILTER</label>
+                <label><input type="radio" name="q6" value="B"> B) TABLE</label>
+                <label><input type="radio" name="q6" value="C"> C) ITERATE</label>
+                <label><input type="radio" name="q6" value="D"> D) LOOP</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 7: Quelle fonction utilise le contexte de filtre ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q7" value="A" required> A) CALCULATE</label>
+                <label><input type="radio" name="q7" value="B"> B) FILTER</label>
+                <label><input type="radio" name="q7" value="C"> C) ALL</label>
+                <label><input type="radio" name="q7" value="D"> D) VALUES</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 8: Que signifie TCD ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q8" value="A" required> A) Tableau Croisé Dynamique</label>
+                <label><input type="radio" name="q8" value="B"> B) Tableau de Calcul Direct</label>
+                <label><input type="radio" name="q8" value="C"> C) Tableur de Données Croisées</label>
+                <label><input type="radio" name="q8" value="D"> D) Tableau de Contrôle des Données</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 9: Comment changer le type de données ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q9" value="A" required> A) Transform > Data Type</label>
+                <label><input type="radio" name="q9" value="B"> B) Column > Change Type</label>
+                <label><input type="radio" name="q9" value="C"> C) Data > Type</label>
+                <label><input type="radio" name="q9" value="D"> D) Type > Convert</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 10: Quel menu Excel utilise-t-on pour Power Query ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q10" value="A" required> A) Insertion</label>
+                <label><input type="radio" name="q10" value="B"> B) Données</label>
+                <label><input type="radio" name="q10" value="C"> C) Formules</label>
+                <label><input type="radio" name="q10" value="D"> D) Affichage</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 11: Où active-t-on Power Pivot ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q11" value="A" required> A) Fichier > Options > Compléments</label>
+                <label><input type="radio" name="q11" value="B"> B) Insertion > Tableaux croisés dynamiques</label>
+                <label><input type="radio" name="q11" value="C"> C) Données > Power Pivot</label>
+                <label><input type="radio" name="q11" value="D"> D) Formules > Gestionnaire de noms</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 12: Comment masquer les totaux ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q12" value="A" required> A) Options de champ > Totaux et filtres</label>
+                <label><input type="radio" name="q12" value="B"> B) Conception > Disposition rapport</label>
+                <label><input type="radio" name="q12" value="C"> C) Les deux</label>
+                <label><input type="radio" name="q12" value="D"> D) Aucun</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 13: Comment dupliquer une requête ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q13" value="A" required> A) Clic droit > Duplicate</label>
+                <label><input type="radio" name="q13" value="B"> B) Clic droit > Reference</label>
+                <label><input type="radio" name="q13" value="C"> C) Les deux</label>
+                <label><input type="radio" name="q13" value="D"> D) Aucun</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 14: Que fait 'Fill Down' ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q14" value="A" required> A) Remplit les cellules vides avec la valeur du dessus</label>
+                <label><input type="radio" name="q14" value="B"> B) Supprime les lignes vides</label>
+                <label><input type="radio" name="q14" value="C"> C) Tri les données</label>
+                <label><input type="radio" name="q14" value="D"> D) Fusionne les colonnes</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 15: Quelle fonction DAX pour les ratios ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q15" value="A" required> A) DIVIDE</label>
+                <label><input type="radio" name="q15" value="B"> B) RATIO</label>
+                <label><input type="radio" name="q15" value="C"> C) PERCENTAGE</label>
+                <label><input type="radio" name="q15" value="D"> D) CALCULATE</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 16: Comment supprimer les doublons ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q16" value="A" required> A) Remove Rows > Remove Duplicates</label>
+                <label><input type="radio" name="q16" value="B"> B) Data > Remove Duplicates</label>
+                <label><input type="radio" name="q16" value="C"> C) Transform > Distinct</label>
+                <label><input type="radio" name="q16" value="D"> D) Group By > Unique</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 17: Qu'est-ce qu'un TCD basé sur Power Pivot ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q17" value="A" required> A) Un TCD avec modèle de données</label>
+                <label><input type="radio" name="q17" value="B"> B) Un TCD plus rapide</label>
+                <label><input type="radio" name="q17" value="C"> C) Un TCD avec DAX</label>
+                <label><input type="radio" name="q17" value="D"> D) Les trois</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 18: Comment filtrer les 10 premières lignes ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q18" value="A" required> A) Keep Top Rows</label>
+                <label><input type="radio" name="q18" value="B"> B) First Rows</label>
+                <label><input type="radio" name="q18" value="C"> C) Top Items</label>
+                <label><input type="radio" name="q18" value="D"> D) Head Rows</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 19: Quel avantage principal ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q19" value="A" required> A) Création de graphiques 3D</label>
+                <label><input type="radio" name="q19" value="B"> B) Relations entre tables sans VLOOKUP</label>
+                <label><input type="radio" name="q19" value="C"> C) Automatisation des macros</label>
+                <label><input type="radio" name="q19" value="D"> D) Cryptage des données</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <h3>Question 20: Quelle fonction M extrait du texte ?</h3>
+            <div class="options">
+                <label><input type="radio" name="q20" value="A" required> A) Text.Select</label>
+                <label><input type="radio" name="q20" value="B"> B) Text.Remove</label>
+                <label><input type="radio" name="q20" value="C"> C) Text.BetweenDelimiters</label>
+                <label><input type="radio" name="q20" value="D"> D) Toutes ces réponses</label>
+            </div>
+        </div>
+
+        <button type="submit">Soumettre le Quiz</button>
+    </form>
+    
+    <script>
+        // Timer de 10 minutes
+        let timeLeft = 10 * 60;
+        const timerElement = document.createElement('div');
+        timerElement.style.cssText = 'position: fixed; top: 10px; right: 10px; background: #ff4444; color: white; padding: 10px; border-radius: 5px; font-weight: bold;';
+        document.body.appendChild(timerElement);
+        
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = 'Temps: ' + minutes + ':' + seconds.toString().padStart(2, '0');
+            
+            if (timeLeft <= 0) {
+                document.getElementById('quizForm').submit();
+            } else {
+                timeLeft--;
+            }
+        }
+        
+        setInterval(updateTimer, 1000);
+        updateTimer();
+    </script>
+</body>
+</html>
