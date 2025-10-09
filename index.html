@@ -1,371 +1,243 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <title>Quiz Power Tools</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body {
-      background: #f4f6fb;
-      font-family: 'Segoe UI', Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-    }
-    .container {
-      background: #fff;
-      max-width: 700px;
-      margin: 40px auto 20px auto;
-      padding: 32px 28px 24px 28px;
-      border-radius: 12px;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-    }
-    h1 {
-      text-align: center;
-      color: #2d3a4b;
-      margin-bottom: 32px;
-      font-size: 2.2em;
-      letter-spacing: 1px;
-    }
-    .form-group {
-      margin-bottom: 22px;
-    }
-    label {
-      font-weight: 500;
-      color: #34495e;
-      margin-bottom: 6px;
-      display: block;
-    }
-    input[type="text"], input[type="email"] {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 5px;
-      font-size: 1em;
-      margin-top: 4px;
-      background: #f9fafb;
-      transition: border 0.2s;
-    }
-    input[type="text"]:focus, input[type="email"]:focus {
-      border: 1.5px solid #4CAF50;
-      outline: none;
-      background: #fff;
-    }
-    .question {
-      margin-bottom: 28px;
-      padding: 18px 16px 12px 16px;
-      border: 1px solid #e5e7eb;
-      border-radius: 7px;
-      background: #f8fafc;
-      box-shadow: 0 1px 4px rgba(76,175,80,0.04);
-    }
-    .question h3 {
-      margin: 0 0 12px 0;
-      color: #256029;
-      font-size: 1.1em;
-    }
-    .options label {
-      display: block;
-      margin: 7px 0;
-      font-weight: 400;
-      color: #222;
-      cursor: pointer;
-      padding-left: 4px;
-    }
-    .options input[type="radio"] {
-      margin-right: 8px;
-      accent-color: #4CAF50;
-    }
-    button[type="submit"] {
-      display: block;
-      width: 100%;
-      background: linear-gradient(90deg, #4CAF50 60%, #43a047 100%);
-      color: #fff;
-      padding: 15px 0;
-      border: none;
-      border-radius: 6px;
-      font-size: 1.1em;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 18px;
-      box-shadow: 0 2px 8px rgba(76,175,80,0.08);
-      transition: background 0.2s;
-    }
-    button[type="submit"]:hover {
-      background: linear-gradient(90deg, #43a047 60%, #388e3c 100%);
-    }
-    #timer {
-      position: fixed;
-      top: 18px;
-      right: 24px;
-      background: #ff4444;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 6px;
-      font-weight: bold;
-      font-size: 1.1em;
-      box-shadow: 0 2px 8px rgba(255,68,68,0.08);
-      z-index: 100;
-      letter-spacing: 1px;
-    }
-    .footer-note {
-      font-size: 8px;
-      color: #666;
-      text-align: center;
-      margin-top: 10px;
-    }
-    @media (max-width: 800px) {
-      .container { padding: 16px 4vw; }
-      #timer { right: 8px; top: 8px; }
-    }
-  </style>
+    <title>Admin QCM - Power Tools</title>
+    <meta charset="UTF-8">
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 600px; 
+            margin: 50px auto; 
+            padding:0px; 
+        }
+        .btn { 
+            background: #4CAF50; 
+            color: white; 
+            padding: 15px 30px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            margin: 10px; 
+        }
+        .btn-stop {
+            background: #ff4444;
+        }
+        .btn-stop:hover {
+            background: #cc0000;
+        }
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+        .session-info {
+            background: #e8f5e8;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #4CAF50;
+        }
+        #timer {
+            font-size: 24px;
+            font-weight: bold;
+            color: #256029;
+            margin: 10px 0;
+        }
+        .url-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border: 1px solid #ddd;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .formation-info {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+            margin-top: -20px;
+            margin-bottom: 30px;
+        }
+    </style>
 </head>
 <body>
-  <div id="timer"></div>
-  <div class="container">
-    <h1>Data Analyst - Excel avancé</h1>
-    <h2>Quiz Power Tools</h2>
-    <form id="quizForm" action="https://kelloucheaeh.app.n8n.cloud/webhook/quiz-session" method="POST" autocomplete="off">
-      <div class="form-group">
-        <label for="nom"><strong>Nom :</strong></label>
-        <input type="text" id="nom" name="nom" required>
-      </div>
-      <div class="form-group">
-        <label for="email"><strong>Email :</strong></label>
-        <input type="email" id="email" name="email" required>
-      </div>
-
-      <div class="question">
-        <h3>Question 1 : Comment filtrer les 10 premières lignes ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q1" value="A" required> A) Keep Top Rows</label>
-          <label><input type="radio" name="q1" value="B"> B) First Rows</label>
-          <label><input type="radio" name="q1" value="C"> C) Top Items</label>
-          <label><input type="radio" name="q1" value="D"> D) Head Rows</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 2 : Que signifie DAX ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q2" value="A" required> A) Data Analysis Expressions</label>
-          <label><input type="radio" name="q2" value="B"> B) Digital Automation XML</label>
-          <label><input type="radio" name="q2" value="C"> C) Dynamic Analysis Extension</label>
-          <label><input type="radio" name="q2" value="D"> D) Data Access XML</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 3 : Qu'est-ce qu'un calcul OLAP ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q3" value="A" required> A) Un calcul dans le TCD</label>
-          <label><input type="radio" name="q3" value="B"> B) Un calcul DAX</label>
-          <label><input type="radio" name="q3" value="C"> C) Un calcul M</label>
-          <label><input type="radio" name="q3" value="D"> D) Un calcul SQL</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 4 : Quelle fonction agrège des données ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q4" value="A" required> A) Table.Group</label>
-          <label><input type="radio" name="q4" value="B"> B) Table.Aggregate</label>
-          <label><input type="radio" name="q4" value="C"> C) Table.Summarize</label>
-          <label><input type="radio" name="q4" value="D"> D) Table.Total</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 5 : Quel avantage principal ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q5" value="A" required> A) Création de graphiques 3D</label>
-          <label><input type="radio" name="q5" value="B"> B) Relations entre tables sans VLOOKUP</label>
-          <label><input type="radio" name="q5" value="C"> C) Automatisation des macros</label>
-          <label><input type="radio" name="q5" value="D"> D) Cryptage des données</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 6 : Comment dupliquer une requête ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q6" value="A" required> A) Clic droit > Duplicate</label>
-          <label><input type="radio" name="q6" value="B"> B) Clic droit > Reference</label>
-          <label><input type="radio" name="q6" value="C"> C) Les deux</label>
-          <label><input type="radio" name="q6" value="D"> D) Aucun</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 7 : Comment créer un champ calculé ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q7" value="A" required> A) Clic droit > Ajouter un champ calculé</label>
-          <label><input type="radio" name="q7" value="B"> B) Analyse > Champs, éléments et ensembles</label>
-          <label><input type="radio" name="q7" value="C"> C) Options > Calculs</label>
-          <label><input type="radio" name="q7" value="D"> D) Formules > Insertion de fonction</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 8 : Que fait 'Actualiser' dans un TCD ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q8" value="A" required> A) Met à jour les données source</label>
-          <label><input type="radio" name="q8" value="B"> B) Change le style</label>
-          <label><input type="radio" name="q8" value="C"> C) Réinitialise les filtres</label>
-          <label><input type="radio" name="q8" value="D"> D) Crée un graphique</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 9 : Quelle fonction calcule une moyenne ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q9" value="A" required> A) AVERAGE</label>
-          <label><input type="radio" name="q9" value="B"> B) MEAN</label>
-          <label><input type="radio" name="q9" value="C"> C) AVG</label>
-          <label><input type="radio" name="q9" value="D"> D) CALCULATE</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 10 : Comment grouper des dates par mois ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q10" value="A" required> A) Clic droit > Grouper</label>
-          <label><input type="radio" name="q10" value="B"> B) Analyse de TCD > Grouper le champ</label>
-          <label><input type="radio" name="q10" value="C"> C) Options de champ > Regroupement</label>
-          <label><input type="radio" name="q10" value="D"> D) Toutes ces réponses</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 11 : Que fait 'Fill Down' ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q11" value="A" required> A) Remplit les cellules vides avec la valeur du dessus</label>
-          <label><input type="radio" name="q11" value="B"> B) Supprime les lignes vides</label>
-          <label><input type="radio" name="q11" value="C"> C) Tri les données</label>
-          <label><input type="radio" name="q11" value="D"> D) Fusionne les colonnes</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 12 : Comment créer une colonne conditionnelle en M ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q12" value="A" required> A) Table.AddColumn avec une condition if</label>
-          <label><input type="radio" name="q12" value="B"> B) Column.Conditional</label>
-          <label><input type="radio" name="q12" value="C"> C) If.Then.Column</label>
-          <label><input type="radio" name="q12" value="D"> D) Conditional.AddColumn</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 13 : Quelle transformation transpose des données ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q13" value="A" required> A) Pivot Column</label>
-          <label><input type="radio" name="q13" value="B"> B) Transpose</label>
-          <label><input type="radio" name="q13" value="C"> C) Rotate Data</label>
-          <label><input type="radio" name="q13" value="D"> D) Flip Table</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 14 : Quelle fonction compte les valeurs uniques ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q14" value="A" required> A) DISTINCTCOUNT</label>
-          <label><input type="radio" name="q14" value="B"> B) UNIQUECOUNT</label>
-          <label><input type="radio" name="q14" value="C"> C) COUNTD</label>
-          <label><input type="radio" name="q14" value="D"> D) COUNTUNIQUE</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 15 : Quelle fonction fusionne deux tables ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q15" value="A" required> A) Merge Queries</label>
-          <label><input type="radio" name="q15" value="B"> B) Combine Tables</label>
-          <label><input type="radio" name="q15" value="C"> C) Join Data</label>
-          <label><input type="radio" name="q15" value="D"> D) Merge Tables</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 16 : Quelle fonction évalue un filtre ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q16" value="A" required> A) CALCULATE</label>
-          <label><input type="radio" name="q16" value="B"> B) FILTER</label>
-          <label><input type="radio" name="q16" value="C"> C) EVALUATE</label>
-          <label><input type="radio" name="q16" value="D"> D) MEASURE</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 17 : Quelle fonction ignore les filtres ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q17" value="A" required> A) ALL</label>
-          <label><input type="radio" name="q17" value="B"> B) REMOVEFILTERS</label>
-          <label><input type="radio" name="q17" value="C"> C) IGNOREFILTERS</label>
-          <label><input type="radio" name="q17" value="D"> D) CLEARFILTERS</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 18 : Que fait 'Unpivot Columns' ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q18" value="A" required> A) Transforme colonnes en lignes</label>
-          <label><input type="radio" name="q18" value="B"> B) Supprime des colonnes</label>
-          <label><input type="radio" name="q18" value="C"> C) Fusionne des colonnes</label>
-          <label><input type="radio" name="q18" value="D"> D) Tri les colonnes</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 19 : Comment changer le type de données ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q19" value="A" required> A) Transform > Data Type</label>
-          <label><input type="radio" name="q19" value="B"> B) Column > Change Type</label>
-          <label><input type="radio" name="q19" value="C"> C) Data > Type</label>
-          <label><input type="radio" name="q19" value="D"> D) Type > Convert</label>
-        </div>
-      </div>
-  
-      <div class="question">
-        <h3>Question 20 : Où active-t-on Power Pivot ?</h3>
-        <div class="options">
-          <label><input type="radio" name="q20" value="A" required> A) Fichier > Options > Compléments</label>
-          <label><input type="radio" name="q20" value="B"> B) Insertion > Tableaux croisés dynamiques</label>
-          <label><input type="radio" name="q20" value="C"> C) Données > Power Pivot</label>
-          <label><input type="radio" name="q20" value="D"> D) Formules > Gestionnaire de noms</label>
-        </div>
-      </div>
-  
-      <div class="footer-note">
-        Formation Data Analyst - Dr Abdelhakim Kellouche - Date et heure
-      </div>
-      <button type="submit">Soumettre le Quiz</button>
-    </form>
-  </div>
-  <script>
-    // Timer de 10 minutes
-    let timeLeft = 10 * 60;
-    const timerElement = document.getElementById('timer');
-    function updateTimer() {
-      const minutes = Math.floor(timeLeft / 60);
-      const seconds = timeLeft % 60;
-      timerElement.textContent = 'Temps restant : ' + minutes + 'm ' + seconds.toString().padStart(2, '0') + 's';
-      if (timeLeft <= 0) {
-        document.getElementById('quizForm').submit();
-      } else {
-        timeLeft--;
-      }
-    }
-    setInterval(updateTimer, 1000);
-    updateTimer();
+    <h1>🔧 Administration QCM Power Tools</h1>
+    <div class="formation-info">Formation dispensée par Dr Abdelhakim Kellouche</div>
     
-    // Ajout de la date et heure système
-    document.addEventListener('DOMContentLoaded', function() {
-      const now = new Date();
-      const dateStr = now.toLocaleDateString('fr-FR');
-      const timeStr = now.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
-      document.querySelector('.footer-note').textContent = 
-        'Formation Data Analyst - Dr Abdelhakim Kellouche - ' + dateStr + ' à ' + timeStr;
-    });
-  </script>
+    <div id="sessionControl">
+        <button class="btn" onclick="startSession()" id="startBtn">🚀 Démarrer le QCM (30min)</button>
+    </div>
+
+    <div id="sessionInfo" class="session-info" style="display: none;">
+        <h3>✅ Session en cours</h3>
+        <div id="timer">30:00</div>
+        <p><strong>Status :</strong> <span id="sessionStatus">Active</span></p>
+        <p><strong>Début :</strong> <span id="startTime"></span></p>
+        <p><strong>Fin :</strong> <span id="endTime"></span></p>
+        
+        <div class="button-group">
+            <button class="btn btn-stop" onclick="stopSession()" id="stopBtn">🛑 Arrêter la session</button>
+            <button class="btn" onclick="copyUrl()">📋 Copier l'URL</button>
+        </div>
+
+        <div class="url-box">
+            <h4>📋 URL à partager aux stagiaires :</h4>
+            <input type="text" id="quizUrl" style="width: 100%; padding: 10px; margin: 10px 0;" readonly>
+        </div>
+    </div>
+
+    <script>
+        let sessionInterval;
+        let sessionEndTime;
+        let currentSessionId;
+
+        function startSession() {
+            const startTime = new Date().getTime();
+            sessionEndTime = startTime + (30 * 60 * 1000);
+            currentSessionId = 'session_' + startTime;
+            
+            // Sauvegarder en localStorage
+            localStorage.setItem('currentSession', JSON.stringify({
+                id: currentSessionId,
+                startTime: startTime,
+                endTime: sessionEndTime
+            }));
+
+            // ⭐ STOCKER L'ÉTAT DE SESSION PARTAGÉ ⭐
+            localStorage.setItem('quizSession', JSON.stringify({
+                active: true,
+                startTime: startTime,
+                endTime: sessionEndTime,
+                adminId: currentSessionId
+            }));
+            
+            // Générer l'URL
+            const fullUrl = `https://kellouche.github.io/QUIZ_Excel/index.html?start=${startTime}`;
+            document.getElementById('quizUrl').value = fullUrl;
+            
+            // Afficher les infos de session
+            document.getElementById('sessionInfo').style.display = 'block';
+            document.getElementById('sessionControl').style.display = 'none';
+            
+            // Mettre à jour les heures
+            document.getElementById('startTime').textContent = new Date(startTime).toLocaleTimeString('fr-FR');
+            document.getElementById('endTime').textContent = new Date(sessionEndTime).toLocaleTimeString('fr-FR');
+            
+            // Démarrer le timer
+            startTimer();
+            
+            alert('✅ Session démarrée !');
+        }
+
+        function stopSession() {
+            if (sessionInterval) {
+                clearInterval(sessionInterval);
+            }
+            
+            // Nettoyer le localStorage
+            localStorage.removeItem('currentSession');
+
+            // ⭐ MARQUER LA SESSION COMME TERMINÉE ⭐
+            const currentSession = JSON.parse(localStorage.getItem('quizSession') || '{}');
+            currentSession.active = false;
+            localStorage.setItem('quizSession', JSON.stringify(currentSession));
+            
+            document.getElementById('sessionInfo').style.display = 'none';
+            document.getElementById('sessionControl').style.display = 'block';
+            
+            alert('🛑 Session arrêtée !');
+        }
+
+        function startTimer() {
+            function updateTimer() {
+                const now = new Date().getTime();
+                const timeLeft = sessionEndTime - now;
+                
+                if (timeLeft <= 0) {
+                    document.getElementById('timer').textContent = '00:00';
+                    document.getElementById('sessionStatus').textContent = 'Terminée';
+                    document.getElementById('sessionStatus').style.color = '#ff4444';
+                    clearInterval(sessionInterval);
+                    
+                    // Nettoyer le localStorage quand la session se termine naturellement
+                    localStorage.removeItem('currentSession');
+                    
+                    // ⭐ MARQUER COMME TERMINÉE DANS LA SESSION PARTAGÉE ⭐
+                    const currentSession = JSON.parse(localStorage.getItem('quizSession') || '{}');
+                    currentSession.active = false;
+                    localStorage.setItem('quizSession', JSON.stringify(currentSession));
+                    return;
+                }
+                
+                const minutes = Math.floor(timeLeft / 60000);
+                const seconds = Math.floor((timeLeft % 60000) / 1000);
+                document.getElementById('timer').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                document.getElementById('timer').style.color = minutes <= 5 ? '#ff4444' : '#256029';
+            }
+            
+            updateTimer();
+            sessionInterval = setInterval(updateTimer, 1000);
+        }
+
+        function copyUrl() {
+            const urlInput = document.getElementById('quizUrl');
+            urlInput.select();
+            navigator.clipboard.writeText(urlInput.value);
+            alert('✅ URL copiée !');
+        }
+
+        // Nettoyer les vieilles sessions
+        function cleanupOldSessions() {
+            const session = localStorage.getItem('quizSession');
+            if (session) {
+                const data = JSON.parse(session);
+                const now = new Date().getTime();
+                
+                // Supprimer les sessions de plus de 2 heures
+                if (now - data.startTime > 2 * 60 * 60 * 1000) {
+                    localStorage.removeItem('quizSession');
+                }
+            }
+        }
+
+        // VÉRIFIER AU CHARGEMENT SI SESSION EN COURS
+        document.addEventListener('DOMContentLoaded', function() {
+            cleanupOldSessions();
+            
+            const savedSession = localStorage.getItem('currentSession');
+            
+            if (savedSession) {
+                const session = JSON.parse(savedSession);
+                const now = new Date().getTime();
+                
+                // Si la session n'est pas encore terminée
+                if (now < session.endTime) {
+                    currentSessionId = session.id;
+                    sessionEndTime = session.endTime;
+                    
+                    // Restaurer l'interface admin
+                    const fullUrl = `https://kellouche.github.io/QUIZ_Excel/index.html?start=${session.startTime}`;
+                    document.getElementById('quizUrl').value = fullUrl;
+                    document.getElementById('sessionInfo').style.display = 'block';
+                    document.getElementById('sessionControl').style.display = 'none';
+                    document.getElementById('startTime').textContent = new Date(session.startTime).toLocaleTimeString('fr-FR');
+                    document.getElementById('endTime').textContent = new Date(session.endTime).toLocaleTimeString('fr-FR');
+                    
+                    // Redémarrer le timer
+                    startTimer();
+                    
+                    console.log('✅ Session restaurée après rafraîchissement');
+                } else {
+                    // Session expirée, nettoyer
+                    localStorage.removeItem('currentSession');
+                }
+            }
+        });
+    </script>
 </body>
 </html>
-
