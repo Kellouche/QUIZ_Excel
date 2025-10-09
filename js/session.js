@@ -44,19 +44,26 @@ class SessionManager {
         document.getElementById('timer').style.background = '#4CAF50';
     }
 
-    checkSessionStatus() {
+     async checkSessionStatus() {
         try {
-            const sessionData = JSON.parse(localStorage.getItem('quizSession') || '{}');
-            const currentStartTime = this.startTime;
-            const sessionStartTime = sessionData.startTime?.toString();
+            const response = await fetch(`https://kelloucheaeh.app.n8n.cloud/webhook/session-check?start=${this.startTime}`);
             
-            if (!sessionData.active || currentStartTime !== sessionStartTime) {
+            if (!response.ok) {
+                throw new Error('Erreur réseau');
+            }
+            
+            const result = await response.json();
+            
+            console.log('Vérification session:', result);
+            
+            if (!result.valid) {
                 this.showSessionEnded();
                 return false;
             }
             return true;
         } catch (error) {
-            console.log('Erreur lecture session');
+            console.log('Erreur vérification session:', error);
+            // En cas d'erreur, on laisse passer pour ne pas bloquer les utilisateurs
             return true;
         }
     }
@@ -88,4 +95,5 @@ class SessionManager {
             clearInterval(this.sessionCheckInterval);
         }
     }
+
 }
