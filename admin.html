@@ -1,244 +1,146 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Admin QCM - Power Tools</title>
-    <meta charset="UTF-8">
-    <style>
-        body { 
-            font-family: Arial, sans-serif; 
-            max-width: 600px; 
-            margin: 50px auto; 
-            padding:0px; 
-        }
-        .btn { 
-            background: #4CAF50; 
-            color: white; 
-            padding: 15px 30px; 
-            border: none; 
-            border-radius: 5px; 
-            cursor: pointer; 
-            font-size: 16px; 
-            margin: 10px; 
-        }
-        .btn-stop {
-            background: #ff4444;
-        }
-        .btn-stop:hover {
-            background: #cc0000;
-        }
-        .btn:disabled {
-            background: #cccccc;
-            cursor: not-allowed;
-        }
-        .session-info {
-            background: #e8f5e8;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-            border-left: 4px solid #4CAF50;
-        }
-        #timer {
-            font-size: 24px;
-            font-weight: bold;
-            color: #256029;
-            margin: 10px 0;
-        }
-        .url-box {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 5px;
-            margin: 15px 0;
-            border: 1px solid #ddd;
-        }
-        .button-group {
-            display: flex;
-            gap: 10px;
-            margin: 15px 0;
-            flex-wrap: wrap;
-        }
-        .formation-info {
-            font-size: 11px;
-            color: #666;
-            text-align: center;
-            margin-top: -20px;
-            margin-bottom: 30px;
-        }
-    </style>
-</head>
-<body>
-    <h1>🔧 Administration QCM Power Tools</h1>
-    <div class="formation-info">Formation dispensée par Dr Abdelhakim Kellouche</div>
+let sessionInterval;
+let sessionEndTime;
+let currentSessionId;
+
+function startSession() {
+    const startTime = new Date().getTime();
+    sessionEndTime = startTime + (30 * 60 * 1000);
+    currentSessionId = 'session_' + startTime;
     
-    <div id="sessionControl">
-        <button class="btn" onclick="startSession()" id="startBtn">🚀 Démarrer le QCM (30min)</button>
-    </div>
+    // Sauvegarder en localStorage
+    localStorage.setItem('currentSession', JSON.stringify({
+        id: currentSessionId,
+        startTime: startTime,
+        endTime: sessionEndTime
+    }));
 
-    <div id="sessionInfo" class="session-info" style="display: none;">
-        <h3>✅ Session en cours</h3>
-        <div id="timer">30:00</div>
-        <p><strong>Status :</strong> <span id="sessionStatus">Active</span></p>
-        <p><strong>Début :</strong> <span id="startTime"></span></p>
-        <p><strong>Fin :</strong> <span id="endTime"></span></p>
+    // ⭐ STOCKER L'ÉTAT DE SESSION PARTAGÉ ⭐
+    localStorage.setItem('quizSession', JSON.stringify({
+        active: true,
+        startTime: startTime,
+        endTime: sessionEndTime,
+        adminId: currentSessionId
+    }));
+    
+    // Générer l'URL
+    const fullUrl = `https://kellouche.github.io/QUIZ_Excel/index.html?start=${startTime}`;
+    document.getElementById('quizUrl').value = fullUrl;
+    
+    // Afficher les infos de session
+    document.getElementById('sessionInfo').style.display = 'block';
+    document.getElementById('sessionControl').style.display = 'none';
+    
+    // Mettre à jour les heures
+    document.getElementById('startTime').textContent = new Date(startTime).toLocaleTimeString('fr-FR');
+    document.getElementById('endTime').textContent = new Date(sessionEndTime).toLocaleTimeString('fr-FR');
+    
+    // Démarrer le timer
+    startTimer();
+    
+    alert('✅ Session démarrée !');
+}
+
+function stopSession() {
+    if (sessionInterval) {
+        clearInterval(sessionInterval);
+    }
+    
+    // Nettoyer le localStorage
+    localStorage.removeItem('currentSession');
+
+    // ⭐ MARQUER LA SESSION COMME TERMINÉE ⭐
+    const currentSession = JSON.parse(localStorage.getItem('quizSession') || '{}');
+    currentSession.active = false;
+    localStorage.setItem('quizSession', JSON.stringify(currentSession));
+    
+    document.getElementById('sessionInfo').style.display = 'none';
+    document.getElementById('sessionControl').style.display = 'block';
+    
+    alert('🛑 Session arrêtée !');
+}
+
+function startTimer() {
+    function updateTimer() {
+        const now = new Date().getTime();
+        const timeLeft = sessionEndTime - now;
         
-        <div class="button-group">
-            <button class="btn btn-stop" onclick="stopSession()" id="stopBtn">🛑 Arrêter la session</button>
-            <button class="btn" onclick="copyUrl()">📋 Copier l'URL</button>
-        </div>
-
-        <div class="url-box">
-            <h4>📋 URL à partager aux stagiaires :</h4>
-            <input type="text" id="quizUrl" style="width: 100%; padding: 10px; margin: 10px 0;" readonly>
-        </div>
-    </div>
-
-    <script>
-        let sessionInterval;
-        let sessionEndTime;
-        let currentSessionId;
-
-        function startSession() {
-            const startTime = new Date().getTime();
-            sessionEndTime = startTime + (30 * 60 * 1000);
-            currentSessionId = 'session_' + startTime;
+        if (timeLeft <= 0) {
+            document.getElementById('timer').textContent = '00:00';
+            document.getElementById('sessionStatus').textContent = 'Terminée';
+            document.getElementById('sessionStatus').style.color = '#ff4444';
+            clearInterval(sessionInterval);
             
-            // Sauvegarder en localStorage
-            localStorage.setItem('currentSession', JSON.stringify({
-                id: currentSessionId,
-                startTime: startTime,
-                endTime: sessionEndTime
-            }));
-
-            // ⭐ STOCKER L'ÉTAT DE SESSION PARTAGÉ ⭐
-            localStorage.setItem('quizSession', JSON.stringify({
-                active: true,
-                startTime: startTime,
-                endTime: sessionEndTime,
-                adminId: currentSessionId
-            }));
-            
-            // Générer l'URL
-            const fullUrl = `https://kellouche.github.io/QUIZ_Excel/index.html?start=${startTime}`; 
-			document.getElementById('quizUrl').value = fullUrl;
-            
-            // Afficher les infos de session
-            document.getElementById('sessionInfo').style.display = 'block';
-            document.getElementById('sessionControl').style.display = 'none';
-            
-            // Mettre à jour les heures
-            document.getElementById('startTime').textContent = new Date(startTime).toLocaleTimeString('fr-FR');
-            document.getElementById('endTime').textContent = new Date(sessionEndTime).toLocaleTimeString('fr-FR');
-            
-            // Démarrer le timer
-            startTimer();
-            
-            alert('✅ Session démarrée !');
-        }
-
-        function stopSession() {
-            if (sessionInterval) {
-                clearInterval(sessionInterval);
-            }
-            
-            // Nettoyer le localStorage
+            // Nettoyer le localStorage quand la session se termine naturellement
             localStorage.removeItem('currentSession');
-
-            // ⭐ MARQUER LA SESSION COMME TERMINÉE ⭐
+            
+            // ⭐ MARQUER COMME TERMINÉE DANS LA SESSION PARTAGÉE ⭐
             const currentSession = JSON.parse(localStorage.getItem('quizSession') || '{}');
             currentSession.active = false;
             localStorage.setItem('quizSession', JSON.stringify(currentSession));
-            
-            document.getElementById('sessionInfo').style.display = 'none';
-            document.getElementById('sessionControl').style.display = 'block';
-            
-            alert('🛑 Session arrêtée !');
+            return;
         }
+        
+        const minutes = Math.floor(timeLeft / 60000);
+        const seconds = Math.floor((timeLeft % 60000) / 1000);
+        document.getElementById('timer').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        document.getElementById('timer').style.color = minutes <= 5 ? '#ff4444' : '#256029';
+    }
+    
+    updateTimer();
+    sessionInterval = setInterval(updateTimer, 1000);
+}
 
-        function startTimer() {
-            function updateTimer() {
-                const now = new Date().getTime();
-                const timeLeft = sessionEndTime - now;
-                
-                if (timeLeft <= 0) {
-                    document.getElementById('timer').textContent = '00:00';
-                    document.getElementById('sessionStatus').textContent = 'Terminée';
-                    document.getElementById('sessionStatus').style.color = '#ff4444';
-                    clearInterval(sessionInterval);
-                    
-                    // Nettoyer le localStorage quand la session se termine naturellement
-                    localStorage.removeItem('currentSession');
-                    
-                    // ⭐ MARQUER COMME TERMINÉE DANS LA SESSION PARTAGÉE ⭐
-                    const currentSession = JSON.parse(localStorage.getItem('quizSession') || '{}');
-                    currentSession.active = false;
-                    localStorage.setItem('quizSession', JSON.stringify(currentSession));
-                    return;
-                }
-                
-                const minutes = Math.floor(timeLeft / 60000);
-                const seconds = Math.floor((timeLeft % 60000) / 1000);
-                document.getElementById('timer').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-                document.getElementById('timer').style.color = minutes <= 5 ? '#ff4444' : '#256029';
-            }
-            
-            updateTimer();
-            sessionInterval = setInterval(updateTimer, 1000);
+function copyUrl() {
+    const urlInput = document.getElementById('quizUrl');
+    urlInput.select();
+    navigator.clipboard.writeText(urlInput.value);
+    alert('✅ URL copiée !');
+}
+
+// Nettoyer les vieilles sessions
+function cleanupOldSessions() {
+    const session = localStorage.getItem('quizSession');
+    if (session) {
+        const data = JSON.parse(session);
+        const now = new Date().getTime();
+        
+        // Supprimer les sessions de plus de 2 heures
+        if (now - data.startTime > 2 * 60 * 60 * 1000) {
+            localStorage.removeItem('quizSession');
         }
+    }
+}
 
-        function copyUrl() {
-            const urlInput = document.getElementById('quizUrl');
-            urlInput.select();
-            navigator.clipboard.writeText(urlInput.value);
-            alert('✅ URL copiée !');
-        }
-
-        // Nettoyer les vieilles sessions
-        function cleanupOldSessions() {
-            const session = localStorage.getItem('quizSession');
-            if (session) {
-                const data = JSON.parse(session);
-                const now = new Date().getTime();
-                
-                // Supprimer les sessions de plus de 2 heures
-                if (now - data.startTime > 2 * 60 * 60 * 1000) {
-                    localStorage.removeItem('quizSession');
-                }
-            }
-        }
-
-        // VÉRIFIER AU CHARGEMENT SI SESSION EN COURS
-        document.addEventListener('DOMContentLoaded', function() {
-            cleanupOldSessions();
+// VÉRIFIER AU CHARGEMENT SI SESSION EN COURS
+document.addEventListener('DOMContentLoaded', function() {
+    cleanupOldSessions();
+    
+    const savedSession = localStorage.getItem('currentSession');
+    
+    if (savedSession) {
+        const session = JSON.parse(savedSession);
+        const now = new Date().getTime();
+        
+        // Si la session n'est pas encore terminée
+        if (now < session.endTime) {
+            currentSessionId = session.id;
+            sessionEndTime = session.endTime;
             
-            const savedSession = localStorage.getItem('currentSession');
+            // Restaurer l'interface admin
+            const fullUrl = `https://kellouche.github.io/QUIZ_Excel/index.html?start=${session.startTime}`;
+            document.getElementById('quizUrl').value = fullUrl;
+            document.getElementById('sessionInfo').style.display = 'block';
+            document.getElementById('sessionControl').style.display = 'none';
+            document.getElementById('startTime').textContent = new Date(session.startTime).toLocaleTimeString('fr-FR');
+            document.getElementById('endTime').textContent = new Date(session.endTime).toLocaleTimeString('fr-FR');
             
-            if (savedSession) {
-                const session = JSON.parse(savedSession);
-                const now = new Date().getTime();
-                
-                // Si la session n'est pas encore terminée
-                if (now < session.endTime) {
-                    currentSessionId = session.id;
-                    sessionEndTime = session.endTime;
-                    
-                    // Restaurer l'interface admin
-                    const fullUrl = `https://kellouche.github.io/QUIZ_Excel/index.html?start=${session.startTime};
-                    document.getElementById('quizUrl').value = fullUrl;
-                    document.getElementById('sessionInfo').style.display = 'block';
-                    document.getElementById('sessionControl').style.display = 'none';
-                    document.getElementById('startTime').textContent = new Date(session.startTime).toLocaleTimeString('fr-FR');
-                    document.getElementById('endTime').textContent = new Date(session.endTime).toLocaleTimeString('fr-FR');
-                    
-                    // Redémarrer le timer
-                    startTimer();
-                    
-                    console.log('✅ Session restaurée après rafraîchissement');
-                } else {
-                    // Session expirée, nettoyer
-                    localStorage.removeItem('currentSession');
-                }
-            }
-        });
-    </script>
-</body>
-</html>
-
+            // Redémarrer le timer
+            startTimer();
+            
+            console.log('✅ Session restaurée après rafraîchissement');
+        } else {
+            // Session expirée, nettoyer
+            localStorage.removeItem('currentSession');
+        }
+    }
+});
