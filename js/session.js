@@ -83,12 +83,15 @@ class SessionManager {
     }
 
     startSessionChecking() {
-        if (this.startTime) {
-            this.sessionCheckInterval = setInterval(() => {
-                this.checkSessionStatus();
-            }, 5000);
-        }
+    if (this.startTime) {
+        this.sessionCheckInterval = setInterval(async () => {
+            const isActive = await this.checkSessionStatus();
+            if (!isActive) {
+                this.stopSessionChecking();
+            }
+        }, 10000); // Vérifier toutes les 10 secondes
     }
+}
 
     stopSessionChecking() {
         if (this.sessionCheckInterval) {
@@ -97,3 +100,4 @@ class SessionManager {
     }
 
 }
+
