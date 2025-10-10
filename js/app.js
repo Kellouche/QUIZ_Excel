@@ -53,7 +53,7 @@ class QuizApp {
     initializeApp() {
         this.updateFooterDate();
         
-        // ⭐ VÉRIFICATION IMMÉDIATE AU CHARGEMENT
+        // VÉRIFICATION IMMÉDIATE AU CHARGEMENT
         const shouldBlock = this.checkAndDisplaySubmissionStatus();
         
         if (shouldBlock) {
@@ -74,7 +74,7 @@ class QuizApp {
         const submittedParam = this.sessionManager.urlParams.get('submitted');
         const emailInput = document.getElementById('email');
         
-        // ⭐ RÉINITIALISER LE BOUTON
+        // RÉINITIALISER LE BOUTON
         this.resetSubmitButton();
         
         // Cas 1: Paramètre submitted=true dans l'URL
@@ -98,7 +98,7 @@ class QuizApp {
     resetSubmitButton() {
         const submitBtn = document.getElementById('submitBtn');
         if (submitBtn) {
-            // ⭐ RÉINITIALISER LE BOUTON
+            // RÉINITIALISER LE BOUTON
             submitBtn.disabled = false;
             submitBtn.textContent = 'Soumettre le Quiz';
         }
@@ -142,28 +142,62 @@ class QuizApp {
             return false;
         }
         
-        // Marquer comme soumis IMMÉDIATEMENT
+        // ⭐ MARQUER COMME SOUMIS ET AFFICHER LE MESSAGE IMMÉDIATEMENT
         this.sessionManager.markAsSubmitted(email);
+        this.sessionManager.showSubmissionBlocked();
         
-        // Désactiver le bouton TEMPORAIREMENT
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Envoi en cours...';
+        // ⭐ EMPÊCHER L'ENVOI NORMAL DU FORMULAIRE
+        e.preventDefault();
         
-        // Ajouter un paramètre à l'URL
-        this.addSubmissionParameter();
-    }
-
-    addSubmissionParameter() {
-        const currentUrl = window.location.href;
-        let newUrl;
+        // ⭐ ENVOYER LES DONNÉES MANUELLEMENT
+        const success = await this.submitDataManually();
         
-        if (currentUrl.includes('?')) {
-            newUrl = currentUrl + '&submitted=true';
+        if (success) {
+            console.log('✅ Quiz soumis avec succès !');
         } else {
-            newUrl = currentUrl + '?submitted=true';
+            console.error('❌ Erreur lors de la soumission');
+            // Optionnel: Afficher un message d'erreur à l'utilisateur
         }
         
-        window.history.replaceState(null, '', newUrl);
+        return false;
+    }
+
+    async submitDataManually() {
+        try {
+            const form = document.getElementById('quizForm');
+            const formData = new FormData(form);
+            
+            // Convertir FormData en objet simple
+            const data = {};
+            for (let [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+            
+            // Ajouter un timestamp
+            data.timestamp = new Date().toISOString();
+            data.submissionType = 'manual';
+            
+            console.log('📤 Envoi des données:', data);
+            
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+            
+            if (response.ok) {
+                console.log('✅ Données envoyées avec succès vers n8n');
+                return true;
+            } else {
+                console.error('❌ Erreur serveur:', response.status);
+                return false;
+            }
+        } catch (error) {
+            console.error('❌ Erreur réseau:', error);
+            return false;
+        }
     }
 
     updateFooterDate() {
