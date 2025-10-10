@@ -45,29 +45,30 @@ class SessionManager {
     }
 
      async checkSessionStatus() {
-        try {
-            const response = await fetch(`https://kelloucheaeh.app.n8n.cloud/webhook/session-check?start=${this.startTime}`);
-            
-            if (!response.ok) {
-                throw new Error('Erreur réseau');
-            }
-            
-            const result = await response.json();
-            
-            console.log('Vérification session:', result);
-            
-            if (!result.valid) {
-                this.showSessionEnded();
-                return false;
-            }
-            return true;
-        } catch (error) {
-            console.log('Erreur vérification session:', error);
-            // En cas d'erreur, on laisse passer pour ne pas bloquer les utilisateurs
-            return true;
+    try {
+        const response = await fetch(`https://kelloucheaeh.app.n8n.cloud/webhook/session-check?start=${this.startTime}`);
+        
+        if (!response.ok) {
+            // En cas d'erreur réseau, on ne fait RIEN (ne pas bloquer l'utilisateur)
+            console.log('Erreur réseau temporaire - on ignore');
+            return true; // ← IMPORTANT: Laisser passer en cas d'erreur
         }
+        
+        const result = await response.json();
+        
+        console.log('Vérification session:', result);
+        
+        if (!result.valid) {
+            this.showSessionEnded();
+            return false;
+        }
+        return true;
+    } catch (error) {
+        console.log('Erreur vérification session - on ignore:', error);
+        // ⭐ IMPORTANT: En cas d'erreur, on LAISSE PASSER
+        return true;
     }
-
+}
     showSessionEnded() {
         document.getElementById('quizForm').innerHTML = 
             '<div class="session-ended">' +
@@ -89,7 +90,7 @@ class SessionManager {
             if (!isActive) {
                 this.stopSessionChecking();
             }
-        }, 10000); // Vérifier toutes les 10 secondes
+        }, 30000); // Vérifier toutes les 30 secondes
     }
 }
 
@@ -100,4 +101,5 @@ class SessionManager {
     }
 
 }
+
 
