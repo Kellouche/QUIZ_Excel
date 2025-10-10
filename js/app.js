@@ -53,15 +53,19 @@ class QuizApp {
     initializeApp() {
         this.updateFooterDate();
         
-        // Vérifier immédiatement si l'utilisateur a déjà soumis
-        this.checkAndDisplaySubmissionStatus();
+        // ⭐ VÉRIFICATION IMMÉDIATE AU CHARGEMENT
+        const shouldBlock = this.checkAndDisplaySubmissionStatus();
+        
+        if (shouldBlock) {
+            // Si l'utilisateur a déjà soumis, on arrête ici
+            return;
+        }
         
         if (!this.sessionManager.startTime) {
             this.showWaitingScreen();
         } else {
             this.hideWaitingScreen();
             this.timerManager.startTimer();
-            // ⭐ SUPPRIMÉ : Plus de vérification périodique de session
         }
     }
 
@@ -70,13 +74,16 @@ class QuizApp {
         const submittedParam = this.sessionManager.urlParams.get('submitted');
         const emailInput = document.getElementById('email');
         
-        if (submittedParam === 'true' && emailInput && emailInput.value) {
-            // Afficher directement le message de participation enregistrée
+        // ⭐ RÉINITIALISER LE BOUTON
+        this.resetSubmitButton();
+        
+        // Cas 1: Paramètre submitted=true dans l'URL
+        if (submittedParam === 'true') {
             this.sessionManager.showSubmissionBlocked();
             return true;
         }
         
-        // Vérifier dans le localStorage si déjà soumis
+        // Cas 2: Email déjà présent et déjà soumis
         if (emailInput && emailInput.value && this.sessionManager.startTime) {
             const email = emailInput.value.toLowerCase();
             if (this.sessionManager.hasAlreadySubmitted(email)) {
@@ -86,6 +93,15 @@ class QuizApp {
         }
         
         return false;
+    }
+
+    resetSubmitButton() {
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+            // ⭐ RÉINITIALISER LE BOUTON
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Soumettre le Quiz';
+        }
     }
 
     showWaitingScreen() {
@@ -112,7 +128,7 @@ class QuizApp {
             return false;
         }
         
-        // ⭐ VÉRIFICATION UNIQUEMENT À LA SOUMISSION
+        // Vérification session à la soumission
         const isSessionValid = await this.sessionManager.validateSessionBeforeSubmission();
         if (!isSessionValid) {
             e.preventDefault();
@@ -133,12 +149,11 @@ class QuizApp {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Envoi en cours...';
         
-        // Ajouter un paramètre à l'URL pour forcer l'affichage du message au retour
+        // Ajouter un paramètre à l'URL
         this.addSubmissionParameter();
     }
 
     addSubmissionParameter() {
-        // Ajouter un paramètre à l'URL actuelle pour marquer la soumission
         const currentUrl = window.location.href;
         let newUrl;
         
@@ -148,7 +163,6 @@ class QuizApp {
             newUrl = currentUrl + '?submitted=true';
         }
         
-        // Remplacer l'historique pour que le retour en arrière montre la page avec le paramètre
         window.history.replaceState(null, '', newUrl);
     }
 
@@ -162,7 +176,6 @@ class QuizApp {
 
     cleanup() {
         this.timerManager.stopTimer();
-        // ⭐ SUPPRIMÉ : Plus de stopSessionChecking()
     }
 }
 
