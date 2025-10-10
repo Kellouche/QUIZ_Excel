@@ -3,11 +3,10 @@ class SessionManager {
     constructor() {
         this.urlParams = new URLSearchParams(window.location.search);
         this.startTime = this.urlParams.get('start');
-        this.sessionCheckInterval = null;
     }
 
     getUserSubmissionKey(email) {
-        return `submitted_${this.startTime}_${email.toLowerCase()}`;
+        return `submitted_${this.startTime}_${email.toLowerCase()}_${window.location.hostname}`;
     }
 
     hasAlreadySubmitted(email) {
@@ -18,6 +17,11 @@ class SessionManager {
     markAsSubmitted(email) {
         const key = this.getUserSubmissionKey(email);
         localStorage.setItem(key, 'true');
+        
+        // Optionnel : Nettoyer après 24h
+        setTimeout(() => {
+            localStorage.removeItem(key);
+        }, 24 * 60 * 60 * 1000);
     }
 
     checkExistingSubmission() {
@@ -44,31 +48,26 @@ class SessionManager {
         document.getElementById('timer').style.background = '#4CAF50';
     }
 
-     async checkSessionStatus() {
-    try {
-        const response = await fetch(`https://kelloucheaeh.app.n8n.cloud/webhook/session-check?start=${this.startTime}`);
-        
-        if (!response.ok) {
-            // En cas d'erreur réseau, on ne fait RIEN (ne pas bloquer l'utilisateur)
-            console.log('Erreur réseau temporaire - on ignore');
-            return true; // ← IMPORTANT: Laisser passer en cas d'erreur
+    async checkSessionStatus() {
+        try {
+            const response = await fetch(`https://kelloucheaeh.app.n8n.cloud/webhook/session-check?start=${this.startTime}`);
+            
+            if (!response.ok) {
+                console.log('Erreur réseau - session considérée comme valide');
+                return true; // ⭐ LAISSER PASSER en cas d'erreur
+            }
+            
+            const result = await response.json();
+            console.log('Vérification session:', result);
+            
+            return result.valid;
+            
+        } catch (error) {
+            console.log('Erreur vérification session - on continue:', error);
+            return true; // ⭐ TOUJOURS laisser passer en cas d'erreur
         }
-        
-        const result = await response.json();
-        
-        console.log('Vérification session:', result);
-        
-        if (!result.valid) {
-            this.showSessionEnded();
-            return false;
-        }
-        return true;
-    } catch (error) {
-        console.log('Erreur vérification session - on ignore:', error);
-        // ⭐ IMPORTANT: En cas d'erreur, on LAISSE PASSER
-        return true;
     }
-}
+
     showSessionEnded() {
         document.getElementById('quizForm').innerHTML = 
             '<div class="session-ended">' +
@@ -79,27 +78,21 @@ class SessionManager {
         
         document.getElementById('timer').textContent = 'SESSION TERMINÉE';
         document.getElementById('timer').style.background = '#ff4444';
-        
-        this.stopSessionChecking();
     }
 
-    startSessionChecking() {
-    if (this.startTime) {
-        this.sessionCheckInterval = setInterval(async () => {
-            const isActive = await this.checkSessionStatus();
-            if (!isActive) {
-                this.stopSessionChecking();
-            }
-        }, 30000); // Vérifier toutes les 30 secondes
-    }
-}
-
-    stopSessionChecking() {
-        if (this.sessionCheckInterval) {
-            clearInterval(this.sessionCheckInterval);
+    // ⭐ NOUVELLE MÉTHODE : Vérification UNIQUEMENT à la soumission
+    async validateSessionBeforeSubmission() {
+        if (!this.startTime) {
+            return false; // Pas de session démarrée
         }
+
+        const isValid = await this.checkSessionStatus();
+        
+        if (!isValid) {
+            this.showSessionEnded();
+            return false;
+        }
+        
+        return true;
     }
-
 }
-
-
