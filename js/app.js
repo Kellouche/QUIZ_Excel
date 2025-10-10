@@ -53,7 +53,7 @@ class QuizApp {
     initializeApp() {
         this.updateFooterDate();
         
-        // SOLUTION ALTERNATIVE : Vérifier immédiatement si l'utilisateur a déjà soumis
+        // Vérifier immédiatement si l'utilisateur a déjà soumis
         this.checkAndDisplaySubmissionStatus();
         
         if (!this.sessionManager.startTime) {
@@ -61,7 +61,7 @@ class QuizApp {
         } else {
             this.hideWaitingScreen();
             this.timerManager.startTimer();
-            this.sessionManager.startSessionChecking();
+            // ⭐ SUPPRIMÉ : Plus de vérification périodique de session
         }
     }
 
@@ -102,7 +102,7 @@ class QuizApp {
         document.body.style.overflow = 'auto';
     }
 
-    handleFormSubmission(e) {
+    async handleFormSubmission(e) {
         const email = document.getElementById('email').value.toLowerCase();
         const submitBtn = document.getElementById('submitBtn');
         
@@ -112,10 +112,17 @@ class QuizApp {
             return false;
         }
         
+        // ⭐ VÉRIFICATION UNIQUEMENT À LA SOUMISSION
+        const isSessionValid = await this.sessionManager.validateSessionBeforeSubmission();
+        if (!isSessionValid) {
+            e.preventDefault();
+            return false;
+        }
+        
         // Vérifier si déjà soumis
         if (this.sessionManager.hasAlreadySubmitted(email)) {
             e.preventDefault();
-            this.sessionManager.showSubmissionBlocked(); // Afficher le message immédiatement
+            this.sessionManager.showSubmissionBlocked();
             return false;
         }
         
@@ -126,7 +133,7 @@ class QuizApp {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Envoi en cours...';
         
-        // SOLUTION CRITIQUE : Ajouter un paramètre à l'URL pour forcer l'affichage du message au retour
+        // Ajouter un paramètre à l'URL pour forcer l'affichage du message au retour
         this.addSubmissionParameter();
     }
 
@@ -155,7 +162,7 @@ class QuizApp {
 
     cleanup() {
         this.timerManager.stopTimer();
-        this.sessionManager.stopSessionChecking();
+        // ⭐ SUPPRIMÉ : Plus de stopSessionChecking()
     }
 }
 
