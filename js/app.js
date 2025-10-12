@@ -171,7 +171,7 @@ class QuizApp {
         return false;
     }
 
- async async submitDataManually() {
+ async submitDataManually() {
     try {
         const form = document.getElementById('quizForm');
         const formData = new FormData(form);
@@ -239,4 +239,5 @@ backupToLocalStorage(formData) {
 document.addEventListener('DOMContentLoaded', () => {
     new QuizApp();
 });
+
 
