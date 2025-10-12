@@ -171,49 +171,56 @@ class QuizApp {
         return false;
     }
 
-    async submitDataManually() {
-        try {
-            const form = document.getElementById('quizForm');
-            const formData = new FormData(form);
-            
-            // Convertir FormData en objet
-            const data = {};
-            for (let [key, value] of formData.entries()) {
-                data[key] = value;
-            }
-            
-            // Ajouter des métadonnées
-            data.timestamp = new Date().toISOString();
-            data.submissionType = 'manual';
-            data.sessionStartTime = this.sessionManager.startTime;
-            
-            console.log('📤 Envoi des données:', data);
-            
-            // ⭐ SOLUTION 2 : PROXY CORS
-            const proxyUrl = 'https://corsproxy.io/?'; // Proxy CORS gratuit
-            const targetUrl = encodeURIComponent(form.action);
-            
-            const response = await fetch(proxyUrl + targetUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify(data)
-            });
-            
-            if (response.ok) {
-                console.log('✅ Données envoyées avec succès via proxy');
-                return true;
-            } else {
-                console.error('❌ Erreur serveur:', response.status);
-                return false;
-            }
-        } catch (error) {
-            console.error('❌ Erreur réseau:', error);
-            return false;
-        }
+ async async submitDataManually() {
+    try {
+        const form = document.getElementById('quizForm');
+        const formData = new FormData(form);
+        
+        // ⭐ SOLUTION RADICALE : Mode no-cors
+        // On envoie mais on ne peut pas vérifier la réponse
+        await fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            mode: 'no-cors', // ← Mode no-cors
+            credentials: 'omit'
+        });
+        
+        console.log('📤 Données envoyées (mode no-cors)');
+        
+        // ⭐ EN PARALLÈLE : Sauvegarder localement
+        this.backupToLocalStorage(formData);
+        
+        return true; // On suppose que ça a marché
+        
+    } catch (error) {
+        console.error('❌ Erreur envoi:', error);
+        
+        // ⭐ SAUVEGARDE DE SECOURS
+        this.backupToLocalStorage(new FormData(document.getElementById('quizForm')));
+        
+        return false;
     }
+}
+
+backupToLocalStorage(formData) {
+    try {
+        const data = {};
+        for (let [key, value] of formData.entries()) {
+            data[key] = value;
+        }
+        
+        data.timestamp = new Date().toISOString();
+        data.backup = true;
+        
+        // Sauvegarder dans localStorage
+        const backupKey = `quiz_backup_${Date.now()}`;
+        localStorage.setItem(backupKey, JSON.stringify(data));
+        
+        console.log('💾 Sauvegarde locale:', backupKey);
+    } catch (error) {
+        console.error('❌ Erreur sauvegarde:', error);
+    }
+}
 
     updateFooterDate() {
         const now = new Date();
@@ -232,3 +239,4 @@ class QuizApp {
 document.addEventListener('DOMContentLoaded', () => {
     new QuizApp();
 });
+
