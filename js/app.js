@@ -1,4 +1,3 @@
-// === APPLICATION PRINCIPALE SIMPLIFIÉE ===
 class QuizApp {
     constructor() {
         this.sessionManager = new SessionManager();
@@ -32,7 +31,6 @@ class QuizApp {
     }
 
     setupEventListeners() {
-        // Gestion soumission formulaire
         document.getElementById('quizForm')?.addEventListener('submit', (e) => {
             this.handleFormSubmission(e);
         });
@@ -40,10 +38,8 @@ class QuizApp {
 
     initializeApp() {
         this.updateFooterDate();
-        
-        // Vérifier les soumissions existantes
         this.checkExistingSubmission();
-        
+
         if (!this.sessionManager.startTime) {
             this.showWaitingScreen();
         } else {
@@ -79,86 +75,49 @@ class QuizApp {
     }
 
     handleFormSubmission(e) {
+        e.preventDefault();
+
         const email = document.getElementById('email').value.toLowerCase();
-        
+
         if (!email) {
             alert('❌ Veuillez saisir votre email');
-            e.preventDefault();
             return false;
         }
-        
-        // Vérifier si déjà soumis
+
         if (this.sessionManager.hasAlreadySubmitted(email)) {
-            e.preventDefault();
             this.sessionManager.showSubmissionBlocked();
             return false;
         }
-        
-        // Vérification session
+
         if (!this.sessionManager.validateSession()) {
-            e.preventDefault();
             return false;
         }
-        
-        // ⭐ MARQUER COMME SOUMIS AVANT L'ENVOI
+
         this.sessionManager.markAsSubmitted(email);
-        
-        // ⭐ AFFICHER LE MESSAGE IMMÉDIATEMENT
         this.sessionManager.showSubmissionBlocked();
-        
-        // ⭐ EMPÊCHER L'ENVOI NORMAL POUR GARDER LE MESSAGE
-        e.preventDefault();
-        
-        // ⭐ ENVOYER LES DONNÉES VIA FORMULAIRE CACHÉ
-        this.submitViaHiddenForm();
-        
+
+        this.submitViaFetch();
         return false;
     }
 
-    submitViaHiddenForm() {
-    // Créer un iframe pour l'envoi
-    const iframe = document.createElement('iframe');
-    iframe.name = 'hiddenSubmitFrame';
-    iframe.style.display = 'none';
-    document.body.appendChild(iframe);
-    
-    // Créer le formulaire
-    const tempForm = document.createElement('form');
-    tempForm.action = 'https://script.google.com/macros/s/AKfycbyURRu0V9PDTH5AhNj_3TLWptFuXxp39O_qNplqXYK-Wni4V8sgmnAd-AMuVezd-d_YXQ/exec';
-    tempForm.method = 'POST';
-    tempForm.target = 'hiddenSubmitFrame'; // Utiliser l'iframe
-    tempForm.style.display = 'none';
-    
-    // Copier les données
-    const originalForm = document.getElementById('quizForm');
-    const allInputs = originalForm.querySelectorAll('input, select, textarea');
-    
-    allInputs.forEach(input => {
-        if (input.name && (input.value || input.checked)) {
-            const value = input.type === 'radio' && input.checked ? input.value : input.value;
-            const hiddenInput = document.createElement('input');
-            hiddenInput.type = 'hidden';
-            hiddenInput.name = input.name;
-            hiddenInput.value = value;
-            tempForm.appendChild(hiddenInput);
-        }
-    });
-    
-    // Ajouter et soumettre
-    document.body.appendChild(tempForm);
-    tempForm.submit();
-    
-    // Nettoyer après 5 secondes
-    setTimeout(() => {
-        if (document.body.contains(tempForm)) document.body.removeChild(tempForm);
-        if (document.body.contains(iframe)) document.body.removeChild(iframe);
-    }, 5000);
-}
-    
+    submitViaFetch() {
+        const form = document.getElementById('quizForm');
+        const formData = new FormData(form);
+
+        fetch("https://script.google.com/macros/s/AKfycbyURRu0V9PDTH5AhNj_3TLWptFuXxp39O_qNplqXYK-Wni4V8sgmnAd-AMuVezd-d_YXQ/exec", {
+            method: "POST",
+            mode: "no-cors",
+            body: formData
+        });
+
+        // Optionnel : message visuel
+        alert("✅ Quiz envoyé !");
+    }
+
     updateFooterDate() {
         const now = new Date();
         const dateStr = now.toLocaleDateString('fr-FR');
-        const timeStr = now.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+        const timeStr = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
         const footerNote = document.getElementById('footerNote');
         if (footerNote) {
             footerNote.textContent = 'Formation Data Analyst - Dr Abdelhakim Kelloure - ' + dateStr + ' à ' + timeStr;
@@ -172,8 +131,6 @@ class QuizApp {
     }
 }
 
-// Démarrer l'application
 document.addEventListener('DOMContentLoaded', () => {
     new QuizApp();
 });
-
