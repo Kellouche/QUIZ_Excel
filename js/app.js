@@ -1,6 +1,8 @@
-// === APPLICATION MINIMALE ===
+// === APPLICATION PRINCIPALE SIMPLIFIÉE ===
 class QuizApp {
     constructor() {
+        this.sessionManager = new SessionManager();
+        this.timerManager = new TimerManager(this.sessionManager.startTime);
         this.init();
     }
 
@@ -30,31 +32,137 @@ class QuizApp {
     }
 
     setupEventListeners() {
-        // ⭐ JUSTE la soumission basique
+        // Gestion soumission formulaire
         document.getElementById('quizForm')?.addEventListener('submit', (e) => {
-            console.log('📤 Formulaire soumis normalement');
-            // Laisser le navigateur envoyer le formulaire normalement
+            this.handleFormSubmission(e);
         });
     }
 
     initializeApp() {
-        // ⭐ JUSTE la date du footer
+        this.updateFooterDate();
+        
+        // Vérifier les soumissions existantes
+        this.checkExistingSubmission();
+        
+        if (!this.sessionManager.startTime) {
+            this.showWaitingScreen();
+        } else {
+            this.hideWaitingScreen();
+            this.timerManager.startTimer();
+        }
+    }
+
+    checkExistingSubmission() {
+        const emailInput = document.getElementById('email');
+        if (emailInput && emailInput.value && this.sessionManager.startTime) {
+            const email = emailInput.value.toLowerCase();
+            if (this.sessionManager.hasAlreadySubmitted(email)) {
+                this.sessionManager.showSubmissionBlocked();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    showWaitingScreen() {
+        document.getElementById('waitingScreen').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        document.getElementById('timer').textContent = '⏳ En attente';
+        document.getElementById('timer').style.background = '#ff9800';
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').textContent = 'Session non démarrée';
+    }
+
+    hideWaitingScreen() {
+        document.getElementById('waitingScreen').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    handleFormSubmission(e) {
+        const email = document.getElementById('email').value.toLowerCase();
+        
+        if (!email) {
+            alert('❌ Veuillez saisir votre email');
+            e.preventDefault();
+            return false;
+        }
+        
+        // Vérifier si déjà soumis
+        if (this.sessionManager.hasAlreadySubmitted(email)) {
+            e.preventDefault();
+            this.sessionManager.showSubmissionBlocked();
+            return false;
+        }
+        
+        // Vérification session
+        if (!this.sessionManager.validateSession()) {
+            e.preventDefault();
+            return false;
+        }
+        
+        // ⭐ MARQUER COMME SOUMIS AVANT L'ENVOI
+        this.sessionManager.markAsSubmitted(email);
+        
+        // ⭐ AFFICHER LE MESSAGE IMMÉDIATEMENT
+        this.sessionManager.showSubmissionBlocked();
+        
+        // ⭐ EMPÊCHER L'ENVOI NORMAL POUR GARDER LE MESSAGE
+        e.preventDefault();
+        
+        // ⭐ ENVOYER LES DONNÉES VIA FORMULAIRE CACHÉ
+        this.submitViaHiddenForm();
+        
+        return false;
+    }
+
+    submitViaHiddenForm() {
+        // Créer un formulaire temporaire
+        const tempForm = document.createElement('form');
+        tempForm.action = 'https://script.google.com/macros/s/AKfycbyURRu0V9PDTH5AhNj_3TLWptFuXxp39O_qNplqXYK-Wni4V8sgmnAd-AMuVezd-d_YXQ/exec';
+        tempForm.method = 'POST';
+        tempForm.target = '_blank';
+        tempForm.style.display = 'none';
+        
+        // Copier toutes les données
+        const originalForm = document.getElementById('quizForm');
+        const allInputs = originalForm.querySelectorAll('input, select, textarea');
+        
+        allInputs.forEach(input => {
+            if (input.name && (input.value || input.checked)) {
+                const value = input.type === 'radio' && input.checked ? input.value : input.value;
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = input.name;
+                hiddenInput.value = value;
+                tempForm.appendChild(hiddenInput);
+            }
+        });
+        
+        // Ajouter et soumettre
+        document.body.appendChild(tempForm);
+        tempForm.submit();
+        
+        // Nettoyer
+        setTimeout(() => {
+            if (document.body.contains(tempForm)) {
+                document.body.removeChild(tempForm);
+            }
+        }, 3000);
+    }
+
+    updateFooterDate() {
         const now = new Date();
         const dateStr = now.toLocaleDateString('fr-FR');
         const timeStr = now.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
-        document.getElementById('footerNote').textContent = 
-            'Formation Data Analyst - Dr Abdelhakim Kelloure - ' + dateStr + ' à ' + timeStr;
-        
-        // ⭐ Afficher le quiz directement si session
-        const urlParams = new URLSearchParams(window.location.search);
-        const startTime = urlParams.get('start');
-        
-        if (!startTime) {
-            document.getElementById('waitingScreen').style.display = 'flex';
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.getElementById('waitingScreen').style.display = 'none';
-            document.body.style.overflow = 'auto';
+        const footerNote = document.getElementById('footerNote');
+        if (footerNote) {
+            footerNote.textContent = 'Formation Data Analyst - Dr Abdelhakim Kelloure - ' + dateStr + ' à ' + timeStr;
+        }
+    }
+
+    cleanup() {
+        if (this.timerManager) {
+            this.timerManager.stopTimer();
         }
     }
 }
