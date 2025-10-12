@@ -176,23 +176,39 @@ class QuizApp {
             const form = document.getElementById('quizForm');
             const formData = new FormData(form);
             
+            // Convertir FormData en objet
             const data = {};
             for (let [key, value] of formData.entries()) {
                 data[key] = value;
             }
             
+            // Ajouter des métadonnées
             data.timestamp = new Date().toISOString();
             data.submissionType = 'manual';
+            data.sessionStartTime = this.sessionManager.startTime;
             
-            const response = await fetch(form.action, {
+            console.log('📤 Envoi des données:', data);
+            
+            // ⭐ SOLUTION 2 : PROXY CORS
+            const proxyUrl = 'https://corsproxy.io/?'; // Proxy CORS gratuit
+            const targetUrl = encodeURIComponent(form.action);
+            
+            const response = await fetch(proxyUrl + targetUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
                 },
                 body: JSON.stringify(data)
             });
             
-            return response.ok;
+            if (response.ok) {
+                console.log('✅ Données envoyées avec succès via proxy');
+                return true;
+            } else {
+                console.error('❌ Erreur serveur:', response.status);
+                return false;
+            }
         } catch (error) {
             console.error('❌ Erreur réseau:', error);
             return false;
