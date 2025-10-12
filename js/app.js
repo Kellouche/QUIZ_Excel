@@ -129,7 +129,6 @@ class QuizApp {
         document.getElementById('waitingScreen').style.display = 'none';
         document.body.style.overflow = 'auto';
     }
-
 async handleFormSubmission(e) {
     const email = document.getElementById('email').value.toLowerCase();
     
@@ -139,63 +138,27 @@ async handleFormSubmission(e) {
         return false;
     }
     
-    // Vérifier si déjà soumis
     if (this.sessionManager.hasAlreadySubmitted(email)) {
         e.preventDefault();
         this.sessionManager.showSubmissionBlocked();
         return false;
     }
     
-    // Vérification session
     const isSessionValid = await this.sessionManager.validateSessionBeforeSubmission();
     if (!isSessionValid) {
         e.preventDefault();
         return false;
     }
     
-    // ⭐ LAISSER LE FORMULAIRE S'ENVOYER NORMALEMENT
-    // Le navigateur gère lui-même l'envoi POST vers n8n
-    
-    // Marquer comme soumis IMMÉDIATEMENT
+    // ⭐ LAISSER LE FORMULAIRE FAIRE SON TRAVAIL
     this.sessionManager.markAsSubmitted(email);
     
-    // Afficher le message de confirmation
-    this.sessionManager.showSubmissionBlocked();
+    // Le formulaire sera soumis normalement vers n8n
+    // L'utilisateur sera redirigé mais au moins les données sont envoyées
     
-    // ⭐ EMPÊCHER L'ENVOI POUR GARDER LE MESSAGE AFFICHÉ
-    e.preventDefault();
-    
-    // ⭐ ENVOYER MANUELLEMENT EN ARRIÈRE-PLAN
-    setTimeout(() => {
-        // Créer une soumission cachée
-        const tempForm = document.createElement('form');
-        tempForm.action = document.getElementById('quizForm').action;
-        tempForm.method = 'POST';
-        tempForm.style.display = 'none';
-        
-        // Copier toutes les données
-        const originalForm = document.getElementById('quizForm');
-        const inputs = originalForm.querySelectorAll('input, select, textarea');
-        
-        inputs.forEach(input => {
-            if (input.name && input.value) {
-                const hiddenInput = document.createElement('input');
-                hiddenInput.type = 'hidden';
-                hiddenInput.name = input.name;
-                hiddenInput.value = input.value;
-                tempForm.appendChild(hiddenInput);
-            }
-        });
-        
-        // Ajouter au body et soumettre
-        document.body.appendChild(tempForm);
-        tempForm.submit();
-        document.body.removeChild(tempForm);
-    }, 1000);
-    
-    return false;
+    return true;
 }
- async submitDataManually() {
+async submitDataManually() {
     try {
         const form = document.getElementById('quizForm');
         const formData = new FormData(form);
@@ -263,6 +226,7 @@ backupToLocalStorage(formData) {
 document.addEventListener('DOMContentLoaded', () => {
     new QuizApp();
 });
+
 
 
 
