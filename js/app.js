@@ -130,47 +130,71 @@ class QuizApp {
         document.body.style.overflow = 'auto';
     }
 
-    async handleFormSubmission(e) {
-        const email = document.getElementById('email').value.toLowerCase();
-        const submitBtn = document.getElementById('submitBtn');
-        
-        if (!email) {
-            alert('❌ Veuillez saisir votre email');
-            e.preventDefault();
-            return false;
-        }
-        
-        // VÉRIFICATION RENFORCÉE : Email déjà soumis
-        if (this.sessionManager.hasAlreadySubmitted(email)) {
-            e.preventDefault();
-            this.sessionManager.showSubmissionBlocked();
-            return false;
-        }
-        
-        // Vérification session
-        const isSessionValid = await this.sessionManager.validateSessionBeforeSubmission();
-        if (!isSessionValid) {
-            e.preventDefault();
-            return false;
-        }
-        
-        // DOUBLE VÉRIFICATION
-        if (this.sessionManager.hasAlreadySubmitted(email)) {
-            e.preventDefault();
-            this.sessionManager.showSubmissionBlocked();
-            return false;
-        }
-        
-        // Marquer comme soumis et AFFICHER LE MESSAGE
-        this.sessionManager.markAsSubmitted(email);
-        this.sessionManager.showSubmissionBlocked();
-        
+async handleFormSubmission(e) {
+    const email = document.getElementById('email').value.toLowerCase();
+    
+    if (!email) {
+        alert('❌ Veuillez saisir votre email');
         e.preventDefault();
-        await this.submitDataManually();
-        
         return false;
     }
-
+    
+    // Vérifier si déjà soumis
+    if (this.sessionManager.hasAlreadySubmitted(email)) {
+        e.preventDefault();
+        this.sessionManager.showSubmissionBlocked();
+        return false;
+    }
+    
+    // Vérification session
+    const isSessionValid = await this.sessionManager.validateSessionBeforeSubmission();
+    if (!isSessionValid) {
+        e.preventDefault();
+        return false;
+    }
+    
+    // ⭐ LAISSER LE FORMULAIRE S'ENVOYER NORMALEMENT
+    // Le navigateur gère lui-même l'envoi POST vers n8n
+    
+    // Marquer comme soumis IMMÉDIATEMENT
+    this.sessionManager.markAsSubmitted(email);
+    
+    // Afficher le message de confirmation
+    this.sessionManager.showSubmissionBlocked();
+    
+    // ⭐ EMPÊCHER L'ENVOI POUR GARDER LE MESSAGE AFFICHÉ
+    e.preventDefault();
+    
+    // ⭐ ENVOYER MANUELLEMENT EN ARRIÈRE-PLAN
+    setTimeout(() => {
+        // Créer une soumission cachée
+        const tempForm = document.createElement('form');
+        tempForm.action = document.getElementById('quizForm').action;
+        tempForm.method = 'POST';
+        tempForm.style.display = 'none';
+        
+        // Copier toutes les données
+        const originalForm = document.getElementById('quizForm');
+        const inputs = originalForm.querySelectorAll('input, select, textarea');
+        
+        inputs.forEach(input => {
+            if (input.name && input.value) {
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = input.name;
+                hiddenInput.value = input.value;
+                tempForm.appendChild(hiddenInput);
+            }
+        });
+        
+        // Ajouter au body et soumettre
+        document.body.appendChild(tempForm);
+        tempForm.submit();
+        document.body.removeChild(tempForm);
+    }, 1000);
+    
+    return false;
+}
  async submitDataManually() {
     try {
         const form = document.getElementById('quizForm');
@@ -239,5 +263,6 @@ backupToLocalStorage(formData) {
 document.addEventListener('DOMContentLoaded', () => {
     new QuizApp();
 });
+
 
 
