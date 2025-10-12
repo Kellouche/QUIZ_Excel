@@ -116,40 +116,45 @@ class QuizApp {
     }
 
     submitViaHiddenForm() {
-        // Créer un formulaire temporaire
-        const tempForm = document.createElement('form');
-        tempForm.action = 'https://script.google.com/macros/s/AKfycbyURRu0V9PDTH5AhNj_3TLWptFuXxp39O_qNplqXYK-Wni4V8sgmnAd-AMuVezd-d_YXQ/exec';
-        tempForm.method = 'POST';
-        tempForm.target = '_blank';
-        tempForm.style.display = 'none';
-        
-        // Copier toutes les données
-        const originalForm = document.getElementById('quizForm');
-        const allInputs = originalForm.querySelectorAll('input, select, textarea');
-        
-        allInputs.forEach(input => {
-            if (input.name && (input.value || input.checked)) {
-                const value = input.type === 'radio' && input.checked ? input.value : input.value;
-                const hiddenInput = document.createElement('input');
-                hiddenInput.type = 'hidden';
-                hiddenInput.name = input.name;
-                hiddenInput.value = value;
-                tempForm.appendChild(hiddenInput);
-            }
-        });
-        
-        // Ajouter et soumettre
-        document.body.appendChild(tempForm);
-        tempForm.submit();
-        
-        // Nettoyer
-        setTimeout(() => {
-            if (document.body.contains(tempForm)) {
-                document.body.removeChild(tempForm);
-            }
-        }, 3000);
-    }
-
+    // Créer un iframe pour l'envoi
+    const iframe = document.createElement('iframe');
+    iframe.name = 'hiddenSubmitFrame';
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+    
+    // Créer le formulaire
+    const tempForm = document.createElement('form');
+    tempForm.action = 'https://script.google.com/macros/s/AKfycbyURRu0V9PDTH5AhNj_3TLWptFuXxp39O_qNplqXYK-Wni4V8sgmnAd-AMuVezd-d_YXQ/exec';
+    tempForm.method = 'POST';
+    tempForm.target = 'hiddenSubmitFrame'; // Utiliser l'iframe
+    tempForm.style.display = 'none';
+    
+    // Copier les données
+    const originalForm = document.getElementById('quizForm');
+    const allInputs = originalForm.querySelectorAll('input, select, textarea');
+    
+    allInputs.forEach(input => {
+        if (input.name && (input.value || input.checked)) {
+            const value = input.type === 'radio' && input.checked ? input.value : input.value;
+            const hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = input.name;
+            hiddenInput.value = value;
+            tempForm.appendChild(hiddenInput);
+        }
+    });
+    
+    // Ajouter et soumettre
+    document.body.appendChild(tempForm);
+    tempForm.submit();
+    
+    // Nettoyer après 5 secondes
+    setTimeout(() => {
+        if (document.body.contains(tempForm)) document.body.removeChild(tempForm);
+        if (document.body.contains(iframe)) document.body.removeChild(iframe);
+    }, 5000);
+}
+    
     updateFooterDate() {
         const now = new Date();
         const dateStr = now.toLocaleDateString('fr-FR');
@@ -171,3 +176,4 @@ class QuizApp {
 document.addEventListener('DOMContentLoaded', () => {
     new QuizApp();
 });
+
